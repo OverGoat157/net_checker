@@ -1,0 +1,247 @@
+<Window x:Class="NetChecker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Анализатор сетевых подключений"
+        Height="760" Width="1080"
+        MinHeight="600" MinWidth="820"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,4,14,4"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Foreground" Value="#333"/>
+        </Style>
+        <Style x:Key="FieldValue" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,4,0,4"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="12">
+
+        <!-- Title -->
+        <TextBlock DockPanel.Dock="Top"
+                   Text="Анализатор сетевых подключений"
+                   FontSize="18" FontWeight="Bold"
+                   Margin="0,0,0,10"/>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="210"/>
+                <RowDefinition Height="6"/>
+                <RowDefinition Height="*" MinHeight="270"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============================================================ -->
+            <!--  СЕКЦИЯ 1: Сетевые интерфейсы                                -->
+            <!-- ============================================================ -->
+            <GroupBox Grid.Row="0" Header="Сетевые интерфейсы" Padding="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="210" MinWidth="140"/>
+                        <ColumnDefinition Width="4"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Список интерфейсов + кнопка -->
+                    <DockPanel Grid.Column="0">
+                        <Button DockPanel.Dock="Bottom"
+                                Content="Обновить список"
+                                Click="RefreshInterfaces_Click"
+                                Padding="6,4" Margin="0,4,0,0"/>
+                        <ListBox x:Name="InterfacesList"
+                                 DisplayMemberPath="Name"
+                                 SelectionChanged="InterfacesList_SelectionChanged"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                    </DockPanel>
+
+                    <GridSplitter Grid.Column="1" Width="4"
+                                  HorizontalAlignment="Stretch"
+                                  Background="#CCC"/>
+
+                    <!-- Детали выбранного интерфейса -->
+                    <ScrollViewer Grid.Column="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <Grid Margin="10,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Название:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TxtIfName" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="IP-адрес:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="TxtIfIp" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Маска подсети:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TxtIfSubnet" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="MAC-адрес:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="TxtIfMac" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Состояние:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TxtIfStatus" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Скорость:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="TxtIfSpeed" Style="{StaticResource FieldValue}"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Тип интерфейса:" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="TxtIfType" Style="{StaticResource FieldValue}"/>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </GroupBox>
+
+            <!-- Разделитель строк -->
+            <GridSplitter Grid.Row="1" Height="6"
+                          HorizontalAlignment="Stretch"
+                          Background="#CCC"/>
+
+            <!-- ============================================================ -->
+            <!--  СЕКЦИЯ 2: Анализатор URL + История                          -->
+            <!-- ============================================================ -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="4"/>
+                    <ColumnDefinition Width="210" MinWidth="140"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Анализатор URL -->
+                <GroupBox Grid.Column="0" Header="Анализатор URL / URI" Padding="4">
+                    <DockPanel>
+
+                        <!-- Строка ввода -->
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" x:Name="UrlInput"
+                                     Padding="6,4"
+                                     VerticalContentAlignment="Center"
+                                     KeyDown="UrlInput_KeyDown"
+                                     Text="https://example.com:8080/path/page?key=value&amp;id=1#section"/>
+                            <Button Grid.Column="1" Content="Анализировать"
+                                    Margin="5,0,0,0" Padding="10,4"
+                                    Click="AnalyzeUrl_Click"/>
+                            <Button Grid.Column="2" Content="Ping"
+                                    Margin="4,0,0,0" Padding="10,4"
+                                    Click="PingHost_Click"/>
+                            <Button Grid.Column="3" Content="DNS"
+                                    Margin="4,0,0,0" Padding="10,4"
+                                    Click="DnsLookup_Click"/>
+                        </Grid>
+
+                        <!-- Результаты анализа -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <Grid Margin="4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Компоненты URL -->
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Схема (протокол):" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TxtScheme" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Хост:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="TxtHost" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Порт:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TxtPort" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Путь:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="TxtPath" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Параметры запроса:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TxtQuery" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Фрагмент:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="5" Grid.Column="1" x:Name="TxtFragment" Style="{StaticResource FieldValue}"/>
+
+                                <!-- Разделитель (строка 6 — пустая, высота 8) -->
+                                <Separator Grid.Row="6" Grid.ColumnSpan="2" VerticalAlignment="Center"/>
+
+                                <!-- Дополнительная информация -->
+                                <TextBlock Grid.Row="7" Grid.Column="0" Text="Тип адреса:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="7" Grid.Column="1" x:Name="TxtAddressType" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="8" Grid.Column="0" Text="DNS-записи:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="8" Grid.Column="1" x:Name="TxtDns" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="9" Grid.Column="0" Text="Ping:" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Grid.Row="9" Grid.Column="1" x:Name="TxtPing" Style="{StaticResource FieldValue}"/>
+
+                                <TextBlock Grid.Row="10" Grid.Column="0" x:Name="LblError"
+                                           Text="Ошибка:" Style="{StaticResource FieldLabel}"
+                                           Foreground="Red" Visibility="Collapsed"/>
+                                <TextBlock Grid.Row="10" Grid.Column="1" x:Name="TxtError"
+                                           Foreground="Red" TextWrapping="Wrap"
+                                           Margin="0,4,0,4" VerticalAlignment="Top"/>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+                </GroupBox>
+
+                <GridSplitter Grid.Column="1" Width="4"
+                              HorizontalAlignment="Stretch"
+                              Background="#CCC"/>
+
+                <!-- История URL -->
+                <GroupBox Grid.Column="2" Header="История URL" Padding="4">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom"
+                                Content="Очистить историю"
+                                Click="ClearHistory_Click"
+                                Padding="6,4" Margin="0,4,0,0"/>
+                        <ListBox x:Name="HistoryList"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 MouseDoubleClick="HistoryList_MouseDoubleClick">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="4,3"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
